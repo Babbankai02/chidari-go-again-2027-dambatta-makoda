@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087443">
+<title>CHIDARI GO AGAIN 2027 | Dambatta & Makoda</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f3;color:#17251d}
+header{background:#075b36;color:white;padding:25px 15px;text-align:center}
+header h1{margin:0;font-size:25px}
+header p{margin:9px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px;background:white;justify-content:center}
+button{background:#087443;color:white;border:0;padding:12px 16px;border-radius:6px;cursor:pointer;font-weight:bold}
+button:hover{background:#064d2d}
+main{max-width:1050px;margin:22px auto;padding:0 14px}
+.panel{background:white;padding:20px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#e6f3eb;padding:20px;border-radius:8px;text-align:center}
+.stat strong{display:block;font-size:27px;color:#087443}
+input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px}
+label{font-weight:bold}
+.hidden{display:none}
+footer{text-align:center;padding:20px;background:#075b36;color:white}
+</style>
+</head>
+<body>
+<header>
+<h1>CHIDARI GO AGAIN 2027</h1>
+<p>DAMBATTA & MAKODA</p>
+<p>UNITY • PROGRESS • DEVELOPMENT</p>
+</header>
+
+<nav>
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('register')">Register Agent</button>
+<button onclick="show('agents')">View Agents</button>
+<button onclick="show('activities')">Campaign Activities</button>
+<button onclick="show('login')">Admin Login</button>
+</nav>
+
+<main>
+<section id="dashboard" class="panel">
+<h2>Campaign Dashboard</h2>
+<div class="cards">
+<div class="stat">Dambatta<strong id="dCount">0</strong>Agents</div>
+<div class="stat">Makoda<strong id="mCount">0</strong>Agents</div>
+<div class="stat">Total Agents<strong id="total">0</strong>Registered</div>
+</div>
+<p>Welcome to Chidari Go Again 2027 Campaign Management System.</p>
+</section>
+
+<section id="login" class="panel hidden">
+<h2>Super Admin Login</h2>
+<label>Login Code</label>
+<input id="adminCode" type="password" placeholder="Enter Admin Code">
+<button onclick="login()">Login</button>
+<p id="loginMessage"></p>
+</section>
+
+<section id="register" class="panel hidden">
+<h2>Agent Registration</h2>
+<label>Full Name</label>
+<input id="name" placeholder="Agent Full Name">
+<label>Phone Number</label>
+<input id="phone" placeholder="Phone Number">
+<label>Local Government</label>
+<select id="lga">
+<option>Dambatta</option>
+<option>Makoda</option>
+</select>
+<label>Ward</label>
+<input id="ward" placeholder="Ward Name">
+<label>Polling Unit</label>
+<input id="pu" placeholder="Polling Unit Name or Number">
+<label>Address</label>
+<input id="address" placeholder="Agent Address">
+<button onclick="registerAgent()">Save Agent</button>
+<p id="registerMessage"></p>
+</section>
+
+<section id="agents" class="panel hidden">
+<h2>Registered Agents</h2>
+<div id="agentList">No agents registered yet.</div>
+</section>
+
+<section id="activities" class="panel hidden">
+<h2>Campaign Activities</h2>
+<label>Activity Description</label>
+<input id="activity" placeholder="Enter campaign activity">
+<button onclick="saveActivity()">Save Activity</button>
+<div id="activityList"></div>
+</section>
+</main>
+
+<footer>
+CHIDARI GO AGAIN 2027<br>
+DAMBATTA & MAKODA
+</footer>
+
+<script>
+let agents=JSON.parse(localStorage.getItem("chidariAgents")||"[]");
+let activities=JSON.parse(localStorage.getItem("chidariActivities")||"[]");
+let adminLogged=false;
+
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="agents")renderAgents();
+if(id==="dashboard")updateDashboard();
+}
+function login(){
+if(document.getElementById("adminCode").value==="#Adamu@20102027"){
+adminLogged=true;
+document.getElementById("loginMessage").innerText="Login successful";
+}else{
+document.getElementById("loginMessage").innerText="Incorrect login code";
+}
+}
+function registerAgent(){
+if(!adminLogged){alert("Please login as Super Admin first.");show("login");return;}
+let a={
+name:document.getElementById("name").value.trim(),
+phone:document.getElementById("phone").value.trim(),
+lga:document.getElementById("lga").value,
+ward:document.getElementById("ward").value.trim(),
+pu:document.getElementById("pu").value.trim(),
+address:document.getElementById("address").value.trim()
+};
+if(!a.name||!a.phone||!a.ward||!a.pu){alert("Please complete all required fields.");return;}
+agents.push(a);
+localStorage.setItem("chidariAgents",JSON.stringify(agents));
+document.querySelectorAll("#register input").forEach(x=>x.value="");
+document.getElementById("registerMessage").innerText="Agent registered successfully.";
+updateDashboard();
+}
+function renderAgents(){
+document.getElementById("agentList").innerHTML=agents.length?agents.map(a=>`<p><b>${escapeHTML(a.name)}</b> — ${escapeHTML(a.lga)} | ${escapeHTML(a.ward)} | ${escapeHTML(a.pu)} | ${escapeHTML(a.phone)}</p>`).join(""):"No agents registered yet.";
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function updateDashboard(){
+let d=agents.filter(a=>a.lga==="Dambatta").length;
+let m=agents.filter(a=>a.lga==="Makoda").length;
+document.getElementById("dCount").innerText=d;
+document.getElementById("mCount").innerText=m;
+document.getElementById("total").innerText=agents.length;
+}
+function saveActivity(){
+if(!adminLogged){alert("Please login as Super Admin first.");show("login");return;}
+let value=document.getElementById("activity").value.trim();
+if(!value)return;
+activities.push(value);
+localStorage.setItem("chidariActivities",JSON.stringify(activities));
+document.getElementById("activity").value="";
+document.getElementById("activityList").innerHTML=activities.map(x=>`<p>${escapeHTML(x)}</p>`).join("");
+}
+updateDashboard();
+</script>
+</body>
+</html>
